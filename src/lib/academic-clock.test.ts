@@ -41,3 +41,17 @@ it("interprets a manual deadline in institutional time, rejects impossible local
     academicLocalDateTime("2026-03-08T02:30", "America/New_York"),
   ).toThrow("não existe");
 });
+it("starts the day at the first real minute when daylight saving skips midnight", async () => {
+  const { academicLocalDateTime } = await import("./academic-clock");
+  const zone = "America/Santiago";
+  const start = academicMidnight("2026-09-06", zone);
+  expect(academicClock(new Date(start - 60000), zone).date).toBe("2026-09-05");
+  expect(academicClock(new Date(start), zone)).toMatchObject({
+    date: "2026-09-06",
+    minutes: 60,
+  });
+  expect(academicLocalDateTime("2026-09-06T01:00", zone).getTime()).toBe(start);
+  expect(() => academicLocalDateTime("2026-09-06T00:30", zone)).toThrow(
+    "não existe",
+  );
+});
