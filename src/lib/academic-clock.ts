@@ -43,6 +43,13 @@ export function academicMidnight(
   let epoch = target;
   for (let i = 0; i < 4; i++) {
     const local = academicClock(new Date(epoch), timeZone);
+    // A daylight saving jump can skip midnight. Keep the first real minute.
+    if (
+      local.date === date &&
+      (local.minutes === 0 ||
+        academicClock(new Date(epoch - 60000), timeZone).date !== date)
+    )
+      return epoch;
     epoch +=
       target - (Date.parse(local.date + "T00:00:00Z") + local.minutes * 60000);
   }
